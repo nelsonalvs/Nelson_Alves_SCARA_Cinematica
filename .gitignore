@@ -1,0 +1,5 @@
+__pycache__/
+*.pyc
+
+# material do vídeo (o vídeo está no YouTube)
+video/

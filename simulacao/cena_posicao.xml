@@ -1,0 +1,5 @@
+<!-- Cena de topo: célula de embalagem + robô com atuadores de POSIÇÃO. -->
+<mujoco model="scara_celula_posicao">
+  <include file="celula_embalagem.xml"/>
+  <include file="atuadores_posicao.xml"/>
+</mujoco>

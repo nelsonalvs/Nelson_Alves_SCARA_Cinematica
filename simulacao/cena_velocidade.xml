@@ -1,0 +1,5 @@
+<!-- Cena de topo: célula de embalagem + robô com atuadores de VELOCIDADE. -->
+<mujoco model="scara_celula_velocidade">
+  <include file="celula_embalagem.xml"/>
+  <include file="atuadores_velocidade.xml"/>
+</mujoco>

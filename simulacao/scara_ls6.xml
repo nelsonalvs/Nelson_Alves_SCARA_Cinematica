@@ -1,0 +1,89 @@
+<!--
+  Robô SCARA de 4 GDL (configuração RRPR), com dimensões e limites
+  baseados no Epson LS6-B602S:
+    braço 1 = 325 mm, braço 2 = 275 mm  -> alcance máximo de 600 mm
+    J1 (R): ±132°   J2 (R): ±150°   J3 (P): 0 a 200 mm   J4 (R): ±360°
+
+  Árvore cinemática (cada <body> é filho do anterior):
+    base -> braco1 (J1) -> braco2 (J2) -> fuso (J3) -> punho (J4) -> garra
+  As juntas J1, J2 e J4 giram em torno do eixo vertical (z);
+  a J3 desliza ao longo de z (positivo = descendo).
+-->
+<mujoco model="scara_ls6">
+  <compiler angle="radian"/>
+
+  <default>
+    <default class="scara">
+      <!-- O robô não colide com nada: os movimentos são planejados por código. -->
+      <geom contype="0" conaffinity="0" group="2"/>
+      <joint damping="2" armature="0.05"/>
+      <default class="carcaca">
+        <geom material="branco_epson"/>
+      </default>
+      <default class="detalhe">
+        <geom material="cinza_escuro"/>
+      </default>
+    </default>
+  </default>
+
+  <asset>
+    <material name="branco_epson" rgba="0.93 0.93 0.91 1" specular="0.4" shininess="0.5"/>
+    <material name="cinza_escuro" rgba="0.22 0.24 0.27 1" specular="0.3"/>
+    <material name="azul_epson" rgba="0.10 0.28 0.62 1" specular="0.3"/>
+    <material name="aco" rgba="0.75 0.77 0.80 1" specular="0.9" shininess="0.9" reflectance="0.1"/>
+    <material name="laranja" rgba="0.95 0.45 0.05 1"/>
+  </asset>
+
+  <worldbody>
+    <!-- Base fixada no topo do pedestal (z = 0,70 m na cena). -->
+    <body name="base" pos="0 0 0.70" childclass="scara">
+      <geom class="carcaca" type="box" size="0.13 0.11 0.17" pos="-0.05 0 0.17"/>
+      <geom class="detalhe" type="box" size="0.15 0.13 0.012" pos="-0.05 0 0.012"/>
+      <geom type="box" size="0.002 0.08 0.03" pos="0.081 0 0.25" material="azul_epson"/>
+      <geom class="carcaca" type="cylinder" size="0.085 0.02" pos="0 0 0.34"/>
+
+      <!-- J1: ombro (rotação em z) -->
+      <body name="braco1" pos="0 0 0.36">
+        <joint name="J1" type="hinge" axis="0 0 1" range="-2.3038 2.3038"/>
+        <geom class="carcaca" type="cylinder" size="0.085 0.04" pos="0 0 0.04"/>
+        <geom class="carcaca" type="box" size="0.1625 0.065 0.035" pos="0.1625 0 0.04"/>
+        <geom class="carcaca" type="cylinder" size="0.075 0.04" pos="0.325 0 0.04"/>
+        <geom class="detalhe" type="cylinder" size="0.088 0.006" pos="0 0 0.082"/>
+
+        <!-- J2: cotovelo (rotação em z) -->
+        <body name="braco2" pos="0.325 0 0.08">
+          <joint name="J2" type="hinge" axis="0 0 1" range="-2.618 2.618"/>
+          <geom class="detalhe" type="cylinder" size="0.07 0.008" pos="0 0 0.008"/>
+          <geom class="carcaca" type="cylinder" size="0.07 0.035" pos="0 0 0.05"/>
+          <geom class="carcaca" type="box" size="0.1375 0.055 0.035" pos="0.1375 0 0.05"/>
+          <!-- carcaça dos motores de J3/J4 na ponta do braço 2 -->
+          <geom class="carcaca" type="box" size="0.07 0.06 0.075" pos="0.25 0 0.09"/>
+          <geom type="box" size="0.002 0.04 0.02" pos="0.321 0 0.11" material="azul_epson"/>
+          <geom class="detalhe" type="cylinder" size="0.025 0.03" pos="0.18 0 0.19"/>
+
+          <!-- J3: fuso de esferas / eixo ranhurado (prismática, desce em +q) -->
+          <body name="fuso" pos="0.275 0 0" gravcomp="1">
+            <joint name="J3" type="slide" axis="0 0 -1" range="0 0.2" damping="20" armature="1"/>
+            <geom type="cylinder" size="0.012 0.185" pos="0 0 0.035" material="aco"/>
+            <geom class="detalhe" type="cylinder" size="0.02 0.008" pos="0 0 0.225"/>
+
+            <!-- J4: punho (rotação em z) -->
+            <body name="punho" pos="0 0 -0.15" gravcomp="1">
+              <joint name="J4" type="hinge" axis="0 0 1" range="-6.2832 6.2832"/>
+              <geom class="detalhe" type="cylinder" size="0.03 0.01" pos="0 0 -0.01"/>
+              <!-- garra simples de dois dedos (fixa); o marcador laranja deixa a rotação de J4 visível -->
+              <geom class="detalhe" type="box" size="0.05 0.018 0.012" pos="0 0 -0.032"/>
+              <geom type="box" size="0.012 0.004 0.006" pos="0.03 0.021 -0.032" material="laranja"/>
+              <geom type="box" size="0.006 0.014 0.027" pos="0.035 0 -0.071" material="aco"/>
+              <geom type="box" size="0.006 0.014 0.027" pos="-0.035 0 -0.071" material="aco"/>
+              <site name="ponta" pos="0 0 -0.07" size="0.006" rgba="1 0 0 1" group="3"/>
+            </body>
+          </body>
+        </body>
+      </body>
+    </body>
+  </worldbody>
+
+  <!-- Os atuadores ficam em arquivos separados (atuadores_posicao.xml ou
+       atuadores_velocidade.xml), escolhidos pela cena de topo. -->
+</mujoco>

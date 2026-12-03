@@ -1,0 +1,138 @@
+<!--
+  Cena: célula de embalagem.
+  O SCARA fica sobre um pedestal, entre uma esteira transportadora (lado y < 0)
+  com peças chegando e uma mesa com a caixa de expedição (lado y > 0).
+  Unidades: metros, quilogramas, segundos.
+-->
+<mujoco model="celula_embalagem_scara">
+  <include file="scara_ls6.xml"/>
+
+  <option timestep="0.002" gravity="0 0 -9.81" integrator="implicitfast"/>
+
+  <visual>
+    <headlight diffuse="0.5 0.5 0.5" ambient="0.35 0.35 0.35" specular="0 0 0"/>
+    <global offwidth="1920" offheight="1080" azimuth="135" elevation="-25"/>
+    <quality shadowsize="4096"/>
+  </visual>
+
+  <asset>
+    <texture name="ceu" type="skybox" builtin="gradient" rgb1="0.78 0.82 0.88" rgb2="0.35 0.38 0.45" width="512" height="512"/>
+    <texture name="piso" type="2d" builtin="checker" rgb1="0.42 0.44 0.46" rgb2="0.38 0.40 0.42" mark="edge" markrgb="0.3 0.3 0.3" width="512" height="512"/>
+    <material name="piso" texture="piso" texrepeat="8 8" reflectance="0.05"/>
+    <material name="pedestal" rgba="0.30 0.32 0.35 1"/>
+    <material name="faixa" rgba="0.95 0.80 0.10 1"/>
+    <material name="esteira_quadro" rgba="0.55 0.58 0.62 1" specular="0.6"/>
+    <material name="lona" rgba="0.08 0.08 0.09 1"/>
+    <material name="rolo" rgba="0.7 0.7 0.72 1" specular="0.8"/>
+    <material name="mesa" rgba="0.52 0.40 0.28 1"/>
+    <material name="perfil" rgba="0.65 0.67 0.70 1"/>
+    <material name="papelao" rgba="0.72 0.56 0.36 1"/>
+    <material name="palete" rgba="0.60 0.45 0.28 1"/>
+    <material name="cerca" rgba="0.95 0.80 0.10 1"/>
+    <material name="tela" rgba="0.25 0.25 0.25 0.35"/>
+    <material name="armario" rgba="0.82 0.83 0.85 1"/>
+    <material name="peca_azul" rgba="0.15 0.45 0.85 1"/>
+    <material name="peca_verde" rgba="0.20 0.70 0.35 1"/>
+    <material name="peca_vermelha" rgba="0.85 0.20 0.20 1"/>
+  </asset>
+
+  <default>
+    <default class="cenario">
+      <geom contype="1" conaffinity="1" friction="0.8 0.01 0.001"/>
+    </default>
+    <default class="visual">
+      <geom contype="0" conaffinity="0"/>
+    </default>
+    <default class="peca">
+      <geom type="box" size="0.025 0.025 0.025" mass="0.1" contype="1" conaffinity="1" friction="1 0.01 0.001"/>
+    </default>
+  </default>
+
+  <worldbody>
+    <light name="sol" pos="1.5 -1.5 3.5" dir="-0.4 0.4 -1" directional="true" castshadow="true" diffuse="0.6 0.6 0.6"/>
+    <light name="luminaria" pos="0.2 0 2.6" dir="0 0 -1" diffuse="0.4 0.4 0.4" castshadow="false"/>
+
+    <geom name="piso" type="plane" size="4 4 0.05" material="piso" class="cenario"/>
+
+    <!-- Pedestal do robô + faixa de segurança no piso -->
+    <geom name="pedestal" type="box" size="0.16 0.16 0.35" pos="-0.05 0 0.35" material="pedestal" class="cenario"/>
+    <geom type="box" size="0.6 0.012 0.001" pos="0.1 0.95 0.001" material="faixa" class="visual"/>
+
+    <!-- Esteira transportadora ao longo de x, em y = -0.40 (topo da lona em z = 0,78) -->
+    <body name="esteira" pos="0.35 -0.40 0" childclass="cenario">
+      <geom name="lona" type="box" size="0.60 0.10 0.01" pos="0 0 0.77" material="lona"/>
+      <geom type="box" size="0.62 0.012 0.03" pos="0 0.115 0.765" material="esteira_quadro"/>
+      <geom type="box" size="0.62 0.012 0.03" pos="0 -0.115 0.765" material="esteira_quadro"/>
+      <geom type="cylinder" size="0.03 0.10" pos="0.60 0 0.75" euler="1.5708 0 0" material="rolo"/>
+      <geom type="cylinder" size="0.03 0.10" pos="-0.60 0 0.75" euler="1.5708 0 0" material="rolo"/>
+      <geom type="box" size="0.02 0.02 0.37" pos="0.55 0.09 0.37" material="esteira_quadro"/>
+      <geom type="box" size="0.02 0.02 0.37" pos="0.55 -0.09 0.37" material="esteira_quadro"/>
+      <geom type="box" size="0.02 0.02 0.37" pos="-0.55 0.09 0.37" material="esteira_quadro"/>
+      <geom type="box" size="0.02 0.02 0.37" pos="-0.55 -0.09 0.37" material="esteira_quadro"/>
+      <geom type="box" size="0.58 0.012 0.012" pos="0 0.09 0.2" material="esteira_quadro"/>
+      <geom type="box" size="0.58 0.012 0.012" pos="0 -0.09 0.2" material="esteira_quadro"/>
+      <!-- motor da esteira -->
+      <geom type="cylinder" size="0.045 0.07" pos="0.60 -0.18 0.75" euler="1.5708 0 0" material="peca_azul"/>
+    </body>
+
+    <!-- Mesa de expedição em y = +0.45 (tampo em z = 0,74) -->
+    <body name="mesa" pos="0.32 0.48 0" childclass="cenario">
+      <geom name="tampo" type="box" size="0.30 0.20 0.015" pos="0 0 0.725" material="mesa"/>
+      <geom type="box" size="0.02 0.02 0.355" pos="0.27 0.17 0.355" material="perfil"/>
+      <geom type="box" size="0.02 0.02 0.355" pos="0.27 -0.17 0.355" material="perfil"/>
+      <geom type="box" size="0.02 0.02 0.355" pos="-0.27 0.17 0.355" material="perfil"/>
+      <geom type="box" size="0.02 0.02 0.355" pos="-0.27 -0.17 0.355" material="perfil"/>
+    </body>
+
+    <!-- Caixa de expedição aberta sobre a mesa (fundo interno em z = 0,75) -->
+    <body name="caixa_expedicao" pos="0.30 0.42 0.74" childclass="cenario">
+      <geom type="box" size="0.14 0.12 0.005" pos="0 0 0.005" material="papelao"/>
+      <geom type="box" size="0.005 0.12 0.05" pos="0.135 0 0.06" material="papelao"/>
+      <geom type="box" size="0.005 0.12 0.05" pos="-0.135 0 0.06" material="papelao"/>
+      <geom type="box" size="0.14 0.005 0.05" pos="0 0.115 0.06" material="papelao"/>
+      <geom type="box" size="0.14 0.005 0.05" pos="0 -0.115 0.06" material="papelao"/>
+    </body>
+
+    <!-- Palete com caixas já fechadas (decoração do cenário) -->
+    <body name="palete" pos="-0.25 1.25 0" childclass="cenario">
+      <geom type="box" size="0.40 0.30 0.06" pos="0 0 0.06" material="palete"/>
+      <geom type="box" size="0.18 0.14 0.12" pos="-0.19 -0.14 0.24" material="papelao"/>
+      <geom type="box" size="0.18 0.14 0.12" pos="0.19 -0.14 0.24" material="papelao"/>
+      <geom type="box" size="0.18 0.14 0.12" pos="-0.19 0.14 0.24" material="papelao"/>
+      <geom type="box" size="0.18 0.14 0.12" pos="0.19 0.14 0.24" material="papelao"/>
+      <geom type="box" size="0.18 0.14 0.12" pos="0 0 0.48" material="papelao"/>
+    </body>
+
+    <!-- Armário de controle do robô -->
+    <body name="controlador" pos="-0.95 -0.30 0" childclass="cenario">
+      <geom type="box" size="0.20 0.30 0.55" pos="0 0 0.55" material="armario"/>
+      <geom type="box" size="0.002 0.04 0.04" pos="0.201 0.15 0.95" material="peca_vermelha" class="visual"/>
+      <geom type="box" size="0.002 0.10 0.06" pos="0.201 -0.05 0.90" material="lona" class="visual"/>
+    </body>
+
+    <!-- Cerca de proteção (postes + telas semitransparentes) -->
+    <body name="cerca" childclass="visual">
+      <geom type="box" size="0.025 0.025 0.9" pos="1.35 -1.15 0.9" material="cerca"/>
+      <geom type="box" size="0.025 0.025 0.9" pos="1.35 1.60 0.9" material="cerca"/>
+      <geom type="box" size="0.025 0.025 0.9" pos="-1.35 -1.15 0.9" material="cerca"/>
+      <geom type="box" size="0.025 0.025 0.9" pos="-1.35 1.60 0.9" material="cerca"/>
+      <geom type="box" size="0.005 1.375 0.7" pos="-1.35 0.225 0.9" material="tela"/>
+      <geom type="box" size="1.35 0.005 0.7" pos="0 1.60 0.9" material="tela"/>
+      <geom type="box" size="1.35 0.005 0.7" pos="0 -1.15 0.9" material="tela"/>
+    </body>
+
+    <!-- Peças na esteira (corpos livres, sofrem gravidade e colisão) -->
+    <body name="peca1" pos="0.15 -0.40 0.806">
+      <freejoint name="peca1"/>
+      <geom class="peca" material="peca_azul"/>
+    </body>
+    <body name="peca2" pos="0.35 -0.40 0.806">
+      <freejoint name="peca2"/>
+      <geom class="peca" material="peca_verde"/>
+    </body>
+    <body name="peca3" pos="0.70 -0.40 0.806">
+      <freejoint name="peca3"/>
+      <geom class="peca" material="peca_vermelha"/>
+    </body>
+  </worldbody>
+</mujoco>

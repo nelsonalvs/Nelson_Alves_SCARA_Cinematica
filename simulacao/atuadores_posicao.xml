@@ -1,0 +1,13 @@
+<!--
+  Atuadores de POSIÇÃO (os mesmos da AB1). Usados só para segurar o robô em
+  poses fixas (Parte A: validação da cinemática direta; Parte B: mostrar as
+  soluções da cinemática inversa). O código manda a posição desejada em d.ctrl.
+-->
+<mujoco>
+  <actuator>
+    <position name="J1" joint="J1" kp="3000" kv="150" ctrlrange="-2.3038 2.3038"/>
+    <position name="J2" joint="J2" kp="1500" kv="80"  ctrlrange="-2.618 2.618"/>
+    <position name="J3" joint="J3" kp="8000" kv="300" ctrlrange="0 0.2"/>
+    <position name="J4" joint="J4" kp="200"  kv="10"  ctrlrange="-6.2832 6.2832"/>
+  </actuator>
+</mujoco>
